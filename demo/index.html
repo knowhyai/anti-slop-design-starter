@@ -1,0 +1,1002 @@
+<!doctype html>
+<html lang="en" data-edition="demo">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Anti-Slop Design Studio · Knowhy Studio</title>
+<style>
+
+:root {
+  color-scheme: light;
+  --paper:#FAF8F4; --white:#FFFDF9; --forest:#1E4D3B; --terracotta:#B85D3B;
+  --ink:#1B1F1D; --muted:#526057; --line:#E4DFD5; --wash:#F1EEE6;
+  --display:Georgia,"Times New Roman",serif;
+  --body:system-ui,-apple-system,sans-serif;
+  --mono:ui-monospace,Menlo,monospace;
+}
+* { box-sizing:border-box; }
+[hidden] { display:none!important; }
+html { min-width:0; }
+body { margin:0; background:var(--paper); color:var(--ink); font:14px/1.46 var(--body); }
+button,input,select,textarea { font:inherit; color:inherit; }
+button,select,input[type=color],summary { cursor:pointer; }
+:focus-visible { outline:2px solid var(--forest); outline-offset:3px; }
+a { color:var(--forest); }
+h1,h2,h3,p { margin:0; }
+h2 { font-size:15px; line-height:1.25; letter-spacing:-.025em; }
+h3 { font-size:14px; }
+.visually-hidden { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.masthead { border-bottom:1px solid var(--line); }
+.masthead-inner,.shell { width:min(1168px,100% - 76px); margin-inline:auto; }
+.masthead-inner { height:48px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.wordmark { display:flex; gap:10px; align-items:center; font-weight:760; letter-spacing:-.025em; }
+.mark { display:grid; grid-template-columns:repeat(2,6px); gap:2px; width:24px; height:24px; place-content:center; background:var(--forest); border-radius:3px; }
+.mark i { display:block; height:6px; border-radius:50% 50% 1px 1px; background:var(--paper); }
+.mark i:nth-child(2),.mark i:nth-child(3) { transform:rotate(90deg); opacity:.74; }
+.edition,.eyebrow { color:var(--forest); font-size:10px; font-weight:750; letter-spacing:.13em; text-transform:uppercase; }
+.edition { color:var(--muted); }
+.intro { padding:14px 0 11px; }
+.intro h1 { font:400 clamp(2.45rem,6vw,4rem)/.98 var(--display); letter-spacing:-.054em; margin:6px 0 8px; }
+.intro h1 span { color:var(--terracotta); }
+.intro > p:last-child { color:var(--muted); font-size:14px; }
+.tabs { border-bottom:1px solid var(--line); margin-bottom:12px; }
+.tabs-inner { display:flex; flex-wrap:wrap; gap:6px 20px; }
+.tabs button { position:relative; margin-bottom:-1px; padding:8px 2px 10px; background:none; color:var(--muted); border:0; border-bottom:2px solid transparent; font-weight:620; font-size:13px; }
+.tabs button[aria-selected=true] { color:var(--forest); border-bottom-color:var(--forest); font-weight:760; }
+.panel { min-width:0; padding:15px; background:var(--white); border:1px solid var(--line); border-radius:5px; }
+.panel-top { display:flex; justify-content:space-between; align-items:center; gap:8px; min-height:30px; }
+.settings { display:flex; flex-direction:column; gap:12px; align-self:start; }
+.settings > h2 { padding-bottom:1px; }
+.field,.export-box { display:grid; gap:4px; min-width:0; }
+label,legend { font-size:12px; font-weight:670; }
+input:not([type=radio]),select,textarea { width:100%; min-width:0; border:1px solid #D4CEC2; border-radius:4px; background:#fff; }
+input:not([type=radio]),select { padding:5px 8px; min-height:34px; }
+textarea { display:block; padding:9px; line-height:1.42; }
+.color-choice { display:grid; grid-template-columns:39px minmax(0,1fr); gap:6px; }
+#picker { padding:4px; }
+#accent { font-family:var(--mono); text-transform:uppercase; }
+#accent-note { min-height:15px; color:var(--muted); font-size:10px; }
+#accent[aria-invalid=true] { border-color:var(--terracotta); }
+.export-box { border-top:1px solid var(--line); padding-top:10px; }
+.actions { display:flex; gap:6px; flex-wrap:wrap; min-width:0; }
+.export-box .actions { margin-top:4px; }
+.button { border:1px solid transparent; border-radius:4px; padding:6px 11px; min-height:33px; font-weight:670; font-size:12px; transition:transform 125ms cubic-bezier(.23,1,.32,1), background-color 125ms ease; }
+.button:active { transform:scale(.97); }
+.primary { background:var(--forest); color:white; }
+.secondary { border-color:#D4CEC2; background:var(--white); color:var(--forest); }
+@media (hover:hover) and (pointer:fine) {
+  .primary:hover { background:#15382A; }
+  .secondary:hover,.segmented button:hover { background:#F1EEE6; }
+  .text-button:hover { text-decoration-thickness:2px; }
+}
+.text-button { background:none; border:0; padding:2px; color:var(--forest); font-size:12px; font-weight:650; text-decoration:underline; text-underline-offset:2px; }
+.note { color:var(--muted); font-size:11px; }
+.blueprint-layout,.audit-layout,.motion-layout,.dashboard-layout { display:grid; gap:12px; }
+.blueprint-layout,.motion-layout,.dashboard-layout { grid-template-columns:minmax(205px, .39fr) minmax(0,1fr); }
+.blueprint-main { display:grid; gap:10px; min-width:0; }
+.component { padding:11px 13px 10px; }
+.component .panel-top select { width:auto; min-width:105px; min-height:27px; font-size:11px; }
+#component-view { position:relative; min-height:147px; margin-top:7px; padding:9px 17px; background:var(--color-paper); color:var(--color-ink); border:1px solid var(--color-rule); border-radius:var(--theme-radius); overflow-wrap:anywhere; }
+#component-view h3 { font:400 clamp(1.55rem,4vw,2.65rem)/1.04 var(--theme-font); letter-spacing:-.045em; margin:3px 0 6px; }
+#component-view p { color:var(--color-muted); font-size:12px; }
+#component-view .preview-label { color:var(--color-ink); font-size:9px; font-weight:750; text-transform:uppercase; letter-spacing:.1em; }
+#component-view .preview-button { display:inline-block; color:var(--color-on-accent); background:var(--color-accent); border:0; min-height:29px; margin-top:8px; padding:5px 10px; border-radius:var(--theme-radius); font-size:11px; font-weight:700; }
+#component-view :focus-visible { outline-color:var(--color-ink); }
+.preview-columns { display:flex; gap:7px; margin-top:10px; }
+.preview-columns > div,.preview-alert { padding:8px; background:var(--color-surface); border:1px solid var(--color-rule); border-radius:var(--theme-radius); }
+.preview-columns strong { display:block; font-size:20px; font-variant-numeric:tabular-nums; }
+.preview-table { border-collapse:collapse; width:100%; max-width:520px; font-size:11px; }
+.preview-table th,.preview-table td { padding:3px 5px; border-bottom:1px solid var(--color-rule); text-align:left; font-variant-numeric:tabular-nums; }
+.preview-table td:last-child,.preview-table th:last-child { text-align:right; }
+.preview-form { display:flex; flex-wrap:wrap; max-width:440px; align-items:end; gap:6px; }
+.preview-form label { flex:1 1 145px; display:grid; gap:3px; }
+.preview-form input { border-color:var(--color-rule); background:var(--color-surface); color:var(--color-ink); }
+#component-feedback { min-height:17px; margin-top:3px; }
+.palette { display:flex; gap:7px 15px; flex-wrap:wrap; padding-top:8px; }
+.swatch { display:flex; align-items:center; gap:4px; color:var(--muted); font:10px/1.2 var(--mono); }
+.swatch i { width:12px; height:12px; background:var(--swatch); border:1px solid #C9C2B6; border-radius:2px; }
+.contrast { padding:8px 13px; }
+.contrast table { width:100%; border-collapse:collapse; text-align:left; font-size:11px; font-variant-numeric:tabular-nums; }
+.contrast th,.contrast td { border-top:1px solid var(--line); padding:3px 4px; }
+.contrast th { color:var(--muted); font-weight:650; }
+.contrast td:not(:first-child),.contrast th:not(:first-child) { text-align:right; }
+.badge { display:inline-block; min-width:37px; padding:1px 4px; text-align:center; border-radius:3px; font-size:9px; font-weight:750; }
+.badge.pass { color:var(--forest); background:#E5EFE7; }
+.badge.fail { color:#853922; background:#F6E5DC; }
+.audit-layout { grid-template-columns:minmax(0,.88fr) minmax(0,1fr); }
+.editor label { display:block; margin:4px 0; }
+#audit-source { height:116px; resize:vertical; background:#F7F5EF; font:11px/1.45 var(--mono); }
+.scoreboard { display:flex; align-items:center; gap:12px; margin:7px 0 4px; }
+.score { min-width:77px; color:var(--forest); font:34px/1 Georgia,serif; font-variant-numeric:tabular-nums; }
+.score small { font:10px var(--body); color:var(--muted); margin-left:3px; }
+.scoreboard strong { display:block; font-size:12px; }
+.scoreboard > div:last-child > small { display:block; color:var(--muted); font-size:10px; }
+.findings { list-style:none; padding:0; margin:0; }
+.findings li { display:flex; align-items:center; justify-content:space-between; gap:7px; border-top:1px solid var(--line); padding:4px 0; font-size:11px; }
+.findings b { font-weight:680; }
+.findings span { color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums; }
+.segmented { display:flex; border:1px solid #D4CEC2; border-radius:4px; padding:2px; }
+.segmented button { font-size:11px; border:0; padding:3px 8px; border-radius:2px; background:transparent; }
+.segmented button[aria-pressed=true] { background:var(--forest); color:white; }
+.comparison-note { margin:3px 0 7px; }
+.comparison { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+.compare-card { padding:11px; min-width:0; min-height:220px; border:1px solid transparent; border-radius:4px; overflow-wrap:anywhere; }
+.compare-card[aria-current=true] { box-shadow:0 0 0 2px var(--forest); }
+.compare-card.before { background:#EDEBE5; border-color:#DBD7CE; }
+.compare-card.before.has-gradient { background:linear-gradient(145deg,#351147,#5A2089 54%,#075C64); border-color:transparent; color:white; }
+.compare-card.after { background:#F2EDE3; border-color:#DCD4C6; }
+.compare-card .compare-label { font-size:9px; text-transform:uppercase; letter-spacing:.10em; font-weight:760; }
+.compare-card h3 { font:700 clamp(1.12rem,2.7vw,1.72rem)/1.05 var(--body); letter-spacing:-.045em; margin:10px 0 7px; }
+.compare-card.after h3 { font:400 clamp(1.2rem,2.9vw,1.95rem)/1.03 var(--display); color:var(--forest); }
+.compare-card p { font-size:11px; }
+.compare-card .fake-link { display:inline-block; margin-top:11px; padding:4px 6px; font-size:10px; font-weight:700; border-radius:3px; overflow-wrap:anywhere; }
+.before .fake-link { background:#FFFDF9; color:#1B1F1D; }
+.before.has-gradient .fake-link { background:#EAFBFC; color:#3D1657; box-shadow:0 0 20px #DB6FFF; }
+.after .fake-link { background:var(--forest); color:white; }
+.patch { margin:8px 0; font-size:11px; }
+.patch pre { display:block; white-space:pre-wrap; overflow-wrap:anywhere; max-height:110px; overflow-y:auto; background:#F3F0E8; padding:8px; }
+#personalities { display:grid; gap:5px; margin:0; padding:0; border:0; }
+#personalities label { display:flex; align-items:center; gap:7px; padding:7px; background:#F6F3EC; border:1px solid var(--line); border-radius:3px; cursor:pointer; }
+#personalities label:has(:checked) { border-color:var(--forest); color:var(--forest); }
+#personalities input { accent-color:var(--forest); margin:0; }
+.motion-note { min-height:30px; }
+.widgets { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:6px 0 10px; }
+.widgets article { position:relative; background:#F6F3EC; border:1px solid var(--line); border-radius:3px; padding:11px; min-height:126px; min-width:0; }
+.widgets article p { color:var(--muted); font-size:11px; margin:3px 0 8px; }
+#press-count { margin-left:4px; }
+.popover-anchor { position:relative; display:inline-block; }
+#popover { z-index:2; position:absolute; left:0; top:calc(100% + 4px); min-width:140px; background:var(--white); border:1px solid #CEC7B9; padding:8px 10px; border-radius:4px; box-shadow:0 4px 12px #1b1f1d16; }
+#popover p { margin-bottom:3px; }
+@media (min-width:900px) {
+  #popover { top:0; left:calc(100% + 6px); --popover-origin:left 16px; }
+}
+.motion-segments { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); position:relative; isolation:isolate; border:1px solid #D4CEC2; border-radius:4px; width:min(100%,210px); background:var(--white); }
+.motion-segments button { z-index:1; border:0; background:transparent; padding:5px 2px; font-weight:600; font-size:11px; }
+.motion-indicator { position:absolute; inset:0 auto 0 0; width:calc(100% / 3); background:#DCEAE0; border-radius:3px; transform:translateX(var(--indicator-offset,0%)); }
+.toast-reserve { position:absolute; bottom:7px; right:8px; pointer-events:none; }
+#motion-toast { display:block; font-size:10px; color:white; background:var(--forest); padding:4px 6px; border-radius:3px; }
+.timing { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); margin:0; border-top:1px solid var(--line); }
+.timing div { padding:8px 5px 0 0; }
+.timing dt { font-size:10px; color:var(--muted); }
+.timing dd { margin:2px 0 0; font:17px/1.1 Georgia,serif; font-variant-numeric:tabular-nums; }
+#csv-source { height:135px; resize:vertical; font:11px/1.4 var(--mono); background:#F7F5EF; }
+.report-export { align-self:start; }
+.report-export:disabled { opacity:.55; cursor:default; }
+#csv-error { color:#853922; margin:8px 0; }
+#dashboard-view h3 { font:400 clamp(1.6rem,3.75vw,2.55rem)/1.05 var(--display); margin:2px 0 11px; letter-spacing:-.045em; }
+#dashboard-view .cards { margin-bottom:8px; grid-template-columns:repeat(auto-fit,minmax(min(8rem,100%),1fr)); }
+#dashboard-view .card { padding:8px; background:#F6F3EC; }
+#dashboard-view .card strong { font-size:clamp(1.3rem,2.4vw,1.9rem); }
+#dashboard-view .card-detail { margin-top:4px; }
+#dashboard-view caption,#dashboard-view td,#dashboard-view th { padding:5px 8px; font-size:11px; }
+#dashboard-view .pill { font-size:10px; }
+.upgrade { display:flex; align-items:center; justify-content:space-between; gap:10px; border:1px solid #D6E2D8; background:#EEF3EA; color:var(--forest); border-radius:4px; padding:9px 12px; margin-top:10px; }
+.upgrade p,.upgrade a { font-size:11px; }
+.upgrade a { font-weight:750; text-underline-offset:2px; flex-shrink:0; }
+.footer { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 12px; margin-top:9px; padding:8px 0; border-top:1px solid var(--line); color:var(--muted); font-size:10px; }
+.notice { position:fixed; z-index:4; bottom:14px; right:14px; max-width:min(290px,calc(100% - 28px)); padding:8px 11px; background:var(--forest); color:white; border-radius:4px; }
+.notice:empty { display:none; }
+[data-edition=demo] .masthead-inner { height:35px; }
+[data-edition=demo] .intro { padding:8px 0 5px; }
+[data-edition=demo] .intro h1 { font-size:clamp(2.1rem,4.5vw,2.85rem); margin:3px 0 4px; }
+[data-edition=demo] .intro > p:last-child { font-size:12px; }
+[data-edition=demo] .tabs { margin-bottom:10px; }
+[data-edition=demo] .tabs button { padding:5px 2px 7px; }
+[data-edition=demo] .panel { padding:10px; }
+[data-edition=demo] .settings { gap:8px; }
+[data-edition=demo] #audit-source { height:93px; }
+[data-edition=demo] .compare-card { min-height:196px; }
+[data-edition=demo] #component-view .preview-hero-title { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+[data-edition=demo] .patch pre { max-height:80px; margin:4px 0 0; }
+[data-edition=demo] .widgets article { min-height:113px; padding:9px; }
+[data-edition=demo] .footer { display:none; }
+@media (min-width:651px) {
+  [data-edition=demo] #component-view { min-height:131px; padding:9px 14px; }
+  [data-edition=demo] #component-view h3 { font-size:2.05rem; }
+  [data-edition=demo] .contrast th,[data-edition=demo] .contrast td { padding-block:2px; }
+  [data-edition=demo] .patch pre { max-height:33px; padding:3px 7px; }
+  [data-edition=demo] .compare-card :is(h3,p:not(.compare-label),.fake-link) {
+    display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden;
+  }
+  [data-edition=demo] .compare-card .fake-link { width:fit-content; -webkit-line-clamp:2; }
+  [data-edition=demo] .upgrade { padding:6px 10px; margin-top:8px; }
+  [data-edition=demo] .upgrade > div { display:flex; align-items:baseline; flex-wrap:wrap; gap:1px 10px; }
+}
+@media (max-width:820px) {
+  .masthead-inner,.shell { width:calc(100% - 36px); }
+}
+@media (max-width:650px) {
+  .blueprint-layout,.audit-layout,.motion-layout,.dashboard-layout { grid-template-columns:minmax(0,1fr); }
+}
+@media (max-width:390px) {
+  .masthead-inner,.shell { width:calc(100% - 24px); }
+  .tabs-inner { column-gap:10px; }
+  .tabs button { font-size:12px; }
+  .panel { padding:10px; }
+  .compare-card { padding:7px; }
+  .upgrade { flex-wrap:wrap; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .button { transition:none; }
+  .button:active { transform:none; }
+}
+
+
+.motion-press {
+  transition: transform var(--motion-press) var(--motion-ease);
+}
+.motion-press:active { transform: scale(var(--motion-scale)); }
+.motion-popover {
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(.96);
+  transform-origin: var(--popover-origin, top left);
+  transition: opacity var(--motion-popover) var(--motion-ease),
+              transform var(--motion-popover) var(--motion-ease);
+}
+.motion-popover[data-open="true"] { opacity: 1; pointer-events: auto; transform: scale(1); }
+.motion-indicator { transition: transform var(--motion-tab) var(--motion-ease); }
+.motion-toast {
+  opacity: 0;
+  transform: translateY(30%);
+  transition: opacity var(--motion-toast) var(--motion-ease),
+              transform var(--motion-toast) var(--motion-ease);
+}
+.motion-toast[data-open="true"] { opacity: 1; transform: translateY(0); }
+[data-motion-input="keyboard"] :is(.motion-press,.motion-popover,.motion-indicator,.motion-toast) {
+  transition-duration: 0ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.motion-press,.motion-popover,.motion-indicator,.motion-toast) {
+    transition-duration: 0ms;
+    animation: none;
+    transform: none;
+  }
+  .motion-indicator { transform: translateX(var(--indicator-offset, 0%)); }
+}
+
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="wordmark"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Knowhy Studio</div>
+    <span class="edition">FREE BROWSER DEMO / V1.0</span>
+  </div>
+</header>
+<main class="shell">
+  <header class="intro">
+    <p class="eyebrow">Design system workbench</p>
+    <h1>Anti-Slop Design Studio<span>.</span></h1>
+    <p id="intro-description">Shape an interface with clear type, useful contrast and considered motion.</p>
+  </header>
+  <nav class="tabs" aria-label="Workbench tools">
+    <div role="tablist" aria-label="Workbench tools" class="tabs-inner">
+      <button id="tab-blueprint" role="tab" aria-selected="true" aria-controls="blueprint">Blueprint Studio</button>
+      <button id="tab-audit" role="tab" aria-selected="false" aria-controls="audit" tabindex="-1">Slop Auditor</button>
+      <button id="tab-motion" role="tab" aria-selected="false" aria-controls="motion" tabindex="-1">Motion Lab</button>
+
+    </div>
+  </nav>
+
+  <section id="blueprint" role="tabpanel" aria-labelledby="tab-blueprint">
+    <div class="blueprint-layout">
+      <div class="panel settings">
+        <h2>Design.md blueprint</h2>
+        <div class="field"><label for="theme">Design direction</label><select id="theme"></select></div>
+        <div class="field"><label for="product">Product name</label><input id="product" value="Fieldwork" maxlength="80" autocomplete="off"></div>
+        <div class="field"><label for="accent">Brand accent</label>
+          <div class="color-choice"><input id="picker" type="color" aria-label="Pick brand accent"><input id="accent" maxlength="7" aria-describedby="accent-note" spellcheck="false" autocomplete="off"></div>
+          <small id="accent-note" aria-live="polite"></small>
+        </div>
+        <div class="export-box">
+          <label for="blueprint-file">Export file</label>
+          <select id="blueprint-file"><option>DESIGN.md</option><option>tokens.css</option><option>design-tokens.json</option></select>
+          <div class="actions"><button class="button secondary" id="copy-blueprint">Copy</button><button class="button primary" id="download-blueprint">Download</button></div>
+        </div>
+      </div>
+      <div class="blueprint-main">
+        <div class="panel component">
+          <div class="panel-top"><h2>Component preview</h2><label class="visually-hidden" for="component">Preview component</label>
+            <select id="component"><option>Hero</option><option>Metric Row</option><option>Table</option><option>Form</option><option>Alert</option></select>
+          </div>
+          <div id="component-view"></div>
+          <div class="palette" id="palette" aria-label="Theme palette"></div>
+        </div>
+        <div class="panel contrast">
+          <div class="panel-top"><h2>Live contrast audit</h2><span class="note">WCAG 2.1 · Normal text</span></div>
+          <div id="contrast-results"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="audit" role="tabpanel" aria-labelledby="tab-audit" hidden>
+    <div class="audit-layout">
+      <div class="panel editor">
+        <div class="panel-top"><h2>Source for review</h2><button class="text-button" id="reset-sample">Load sample</button></div>
+        <label for="audit-source">Paste HTML, CSS or landing-page copy</label>
+        <textarea id="audit-source" spellcheck="false"></textarea>
+        <div class="scoreboard">
+          <div class="score"><span id="score">0</span><small>/ 100</small></div>
+          <div><strong>Anti-Slop Score</strong><small id="score-detail"></small></div>
+        </div>
+        <ul class="findings" id="findings" aria-label="Audit findings"></ul>
+      </div>
+      <div class="panel audit-preview">
+        <div class="panel-top"><h2>Visual comparison</h2><div class="segmented" id="compare"><button id="show-before" aria-pressed="true">Before</button><button id="show-after" aria-pressed="false">After</button></div></div>
+        <p class="note comparison-note">A safe illustration from your input. Source code never runs.</p>
+        <div class="comparison" id="comparison"></div>
+        <details class="patch"><summary>Inspect clean patch</summary><pre id="patch-text" tabindex="0" role="region" aria-label="Clean patch source"></pre></details>
+        <div class="actions"><button class="button secondary" id="copy-patch">Copy patch</button><button class="button primary" id="download-patch">Export patch</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="motion" role="tabpanel" aria-labelledby="tab-motion" hidden>
+    <div class="motion-layout">
+      <div class="panel settings">
+        <h2>Motion personality</h2>
+        <fieldset id="personalities"><legend class="visually-hidden">Choose motion personality</legend></fieldset>
+        <p class="note motion-note" id="motion-note"></p>
+        <div class="actions"><button class="button secondary" id="copy-motion">Copy CSS</button><button class="button primary" id="download-motion">Download CSS</button></div>
+      </div>
+      <div class="panel motion-workspace" id="motion-workspace">
+        <div class="panel-top"><h2>Interaction bench</h2><span class="note">Try the controls</span></div>
+        <div class="widgets">
+          <article><h3>Button press</h3><p>Feel the weight of a primary action.</p>
+            <button class="button primary motion-press" id="press-widget">Press me</button><span class="note" id="press-count">0 presses</span></article>
+          <article><h3>Anchored popover</h3><p>Watch it open from the trigger.</p>
+            <div class="popover-anchor"><button class="button secondary motion-press" id="popover-button" aria-expanded="false" aria-controls="popover">Release options <span aria-hidden="true">▾</span></button>
+              <div class="motion-popover" id="popover" data-open="false" inert><strong>Release settings</strong><p>Visibility: Private</p><button class="text-button" id="close-popover">Close options</button></div></div></article>
+          <article><h3>Moving indicator</h3><p>Track the active view without a jump.</p>
+            <div class="motion-segments" id="motion-segments" aria-label="Views"><span class="motion-indicator" aria-hidden="true"></span>
+              <button aria-pressed="true">Week</button><button aria-pressed="false">Month</button><button aria-pressed="false">Year</button></div></article>
+          <article><h3>Toast feedback</h3><p>Confirm an action where it happened.</p>
+            <button class="button secondary motion-press" id="toast-button">Save changes</button>
+            <div class="toast-reserve"><span class="motion-toast" id="motion-toast" data-open="false" role="status"></span></div></article>
+        </div>
+        <dl id="timing" class="timing"></dl>
+      </div>
+    </div>
+  </section>
+
+
+
+
+  <aside class="upgrade"><div><strong>Full Pro Kit · $12</strong><p>All 12 themes, Dashboard Lab, 4 AI agent skills and 3 production HTML templates.</p></div>
+    <a href="https://knowhy.itch.io/anti-slop-design-kit" target="_blank" rel="noopener noreferrer">Explore the kit <span aria-hidden="true">↗</span></a></aside>
+
+  <footer class="footer"><span>Knowhy Studio</span><span>Works offline · No runtime AI calls</span></footer>
+</main>
+<div class="notice" id="notice" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+
+const THEMES = [{"id":"warm-editorial-paper","name":"Warm Editorial Paper","paper":"#FAF8F4","surface":"#FFFFFF","ink":"#1B1F1D","muted":"#535B51","accent":"#1E4D3B","rule":"#E4DFD5","type":"editorial","radius":4,"direction":"Use generous gutters and an oversized serif headline. Separate sections with hairline rules."},{"id":"swiss-grid-technical","name":"Swiss Grid Technical","paper":"#F3F3EF","surface":"#FFFFFF","ink":"#171818","muted":"#505350","accent":"#A12223","rule":"#D0D1CB","type":"system","radius":0,"direction":"Align labels and figures to a strict grid. Use red only for a primary action or critical status."},{"id":"terracotta-craft-studio","name":"Terracotta Craft Studio","paper":"#FAEFE8","surface":"#FFFBF7","ink":"#2F211B","muted":"#674A3E","accent":"#9A4329","rule":"#E2C8B8","type":"editorial","radius":12,"direction":"Pair handmade textures with quiet captions and use broad margins around product details."},{"id":"forest-ink-saas","name":"Forest Ink SaaS","paper":"#EFF4EF","surface":"#FCFFFC","ink":"#152921","muted":"#456153","accent":"#245741","rule":"#CBD9CE","type":"system","radius":8,"direction":"Lead with the workflow. Show status and ownership in a structured product view."}];
+const RULES = [{"id":"gradient","name":"Purple or neon gradient","weight":23,"pattern":"(?\u003c![\\w-])(?:repeating-)?(?:linear|radial|conic)-gradient\\((?:[^();{}]|\\((?:[^();{}]|\\([^();{}]*\\))*\\))*\\)","replacement":"linear-gradient(#1E4D3B, #1E4D3B)","advice":"Use one stable background color and reserve accent for action.","indicator":"\\b(?:purple|magenta|fuchsia|cyan|aqua|lime|chartreuse|hotpink|blueviolet|deeppink)\\b|#(?:[7-9a-f][0-9a-f][0-6][0-9a-f][a-f][0-9a-f]|[0-1][0-9a-f][c-f][0-9a-f][c-f][0-9a-f]|0[0-5]f[0-9a-f][0-6][0-9a-f])(?:[0-9a-f]{2})?\\b|#(?:[7-9a-f][0-6][a-f]|0[e-f][e-f]|0f0)\\b","properties":["background","background-image","border-image","border-image-source","mask","mask-image","-webkit-mask","-webkit-mask-image","list-style-image"]},{"id":"buzzwords","name":"Buzzword soup","weight":19,"pattern":"\\b(?:unleash|revolutionize|elevate|game-changing|seamlessly)\\b","advice":"Name the action, audience or outcome in plain language."},{"id":"glow","name":"Heavy glow shadow","weight":17,"pattern":"(?\u003c![\\w.-])(?:[2-9]\\d|[1-9]\\d{2,})(?:\\.\\d+)?px\\b","replacement":"none","advice":"Separate layers with a thin rule or surface contrast.","properties":["box-shadow","text-shadow","-webkit-box-shadow"]},{"id":"glass","name":"Generic glassmorphism","weight":14,"pattern":"(?\u003c![\\w-])blur\\(","replacement":"none","advice":"Use a flat surface with predictable contrast.","properties":["backdrop-filter","-webkit-backdrop-filter"]},{"id":"hover","name":"Layout-shifting hover","weight":17,"advice":"Keep the resting geometry and move tactile motion to the active state.","properties":["transform","-webkit-transform","translate","scale","width","height","padding","margin","padding-top","margin-top","padding-right","margin-right","padding-bottom","margin-bottom","padding-left","margin-left","padding-inline","margin-inline","padding-inline-start","margin-inline-start","padding-inline-end","margin-inline-end","padding-block","margin-block","padding-block-start","margin-block-start","padding-block-end","margin-block-end"]},{"id":"numbers","name":"Missing tabular numerals","weight":10,"advice":"Use tabular-nums for metrics, prices and comparable values."}];
+const MOTION_PRESETS = [{"id":"crisp","name":"Crisp Snappy","press":110,"popover":150,"tab":170,"toast":220,"ease":"cubic-bezier(.23, 1, .32, 1)","scale":".97","note":"Quick feedback for tools used all day."},{"id":"editorial","name":"Editorial Gentle","press":155,"popover":205,"tab":225,"toast":280,"ease":"cubic-bezier(.22, 1, .36, 1)","scale":".98","note":"A softer settle for reading and browsing."},{"id":"mechanical","name":"Tactile Mechanical","press":100,"popover":175,"tab":205,"toast":240,"ease":"cubic-bezier(.32, .72, 0, 1)","scale":".95","note":"A firmer press with a deliberate stop."},{"id":"reduced","name":"Reduced Motion","press":0,"popover":0,"tab":0,"toast":0,"ease":"linear","scale":"1","note":"Instant state changes with visible feedback."}];
+const MOTION_BASE = "\n.motion-press {\n  transition: transform var(--motion-press) var(--motion-ease);\n}\n.motion-press:active { transform: scale(var(--motion-scale)); }\n.motion-popover {\n  opacity: 0;\n  pointer-events: none;\n  transform: scale(.96);\n  transform-origin: var(--popover-origin, top left);\n  transition: opacity var(--motion-popover) var(--motion-ease),\n              transform var(--motion-popover) var(--motion-ease);\n}\n.motion-popover[data-open=\"true\"] { opacity: 1; pointer-events: auto; transform: scale(1); }\n.motion-indicator { transition: transform var(--motion-tab) var(--motion-ease); }\n.motion-toast {\n  opacity: 0;\n  transform: translateY(30%);\n  transition: opacity var(--motion-toast) var(--motion-ease),\n              transform var(--motion-toast) var(--motion-ease);\n}\n.motion-toast[data-open=\"true\"] { opacity: 1; transform: translateY(0); }\n[data-motion-input=\"keyboard\"] :is(.motion-press,.motion-popover,.motion-indicator,.motion-toast) {\n  transition-duration: 0ms;\n}\n@media (prefers-reduced-motion: reduce) {\n  :is(.motion-press,.motion-popover,.motion-indicator,.motion-toast) {\n    transition-duration: 0ms;\n    animation: none;\n    transform: none;\n  }\n  .motion-indicator { transform: translateX(var(--indicator-offset, 0%)); }\n}\n";
+const byId = id => document.getElementById(id);
+const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({
+  '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+})[char]);
+const colorPattern = /^#[a-f\d]{6}$/i;
+
+const tabButtons = [...document.querySelectorAll('.tabs [role=tab]')];
+const activeTab = id => {
+  for (const button of tabButtons) {
+    const selected = button.id === 'tab-' + id;
+    button.setAttribute('aria-selected', selected);
+    button.tabIndex = selected ? 0 : -1;
+    byId(button.getAttribute('aria-controls')).hidden = !selected;
+  }
+};
+tabButtons.forEach((button, index) => {
+  button.addEventListener('click', () => activeTab(button.getAttribute('aria-controls')));
+  button.addEventListener('keydown', event => {
+    const next = {
+      ArrowLeft: (index + tabButtons.length - 1) % tabButtons.length,
+      ArrowRight: (index + 1) % tabButtons.length,
+      Home: 0, End: tabButtons.length - 1
+    }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    activeTab(tabButtons[next].getAttribute('aria-controls'));
+    tabButtons[next].focus();
+  });
+});
+
+let timeout;
+function announce(message) {
+  clearTimeout(timeout);
+  byId('notice').textContent = message;
+  timeout = setTimeout(() => { byId('notice').textContent = ''; }, 2300);
+}
+
+async function copyText(text, label) {
+  let copied = false;
+  try {
+    await navigator.clipboard.writeText(text);
+    copied = true;
+  } catch {
+    const previous = document.activeElement;
+    const field = document.createElement('textarea');
+    field.style.cssText = 'position:fixed;left:0;top:0;opacity:0';
+    field.value = text;
+    document.body.append(field);
+    field.select();
+    try { copied = document.execCommand('copy'); } catch { copied = false; }
+    field.remove();
+    previous?.focus();
+  }
+  announce(copied ? 'Copied ' + label + '.' : 'Clipboard unavailable. Use Download or Export.');
+}
+
+function download(text, filename, mime = 'text/plain') {
+  const url = URL.createObjectURL(new Blob([text], {type:mime + ';charset=utf-8'}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  announce('Prepared ' + filename + '.');
+}
+
+const fonts = {
+  editorial:"Georgia, 'Times New Roman', serif", system:'system-ui, sans-serif',
+  mono:'ui-monospace, Menlo, monospace'
+};
+const themeSelect = byId('theme');
+for (const theme of THEMES) themeSelect.add(new Option(theme.name, theme.id));
+
+function luminance(color) {
+  const weights = [.2126, .7152, .0722];
+  return [1, 3, 5].reduce((total, index, channel) => {
+    const value = parseInt(color.slice(index, index + 2), 16) / 255;
+    const linear = value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4;
+    return total + weights[channel] * linear;
+  }, 0);
+}
+
+function ratio(first, second) {
+  const values = [luminance(first), luminance(second)];
+  return (Math.max(...values) + .05) / (Math.min(...values) + .05);
+}
+
+function makeBlueprint() {
+  const theme = THEMES.find(item => item.id === themeSelect.value);
+  const product = byId('product').value.trim().replace(/\s+/g, ' ') || 'Fieldwork';
+  const candidate = byId('accent').value.trim();
+  const valid = colorPattern.test(candidate);
+  const accent = valid ? candidate.toUpperCase() : theme.accent;
+  byId('picker').value = accent;
+  byId('accent').setAttribute('aria-invalid', !!candidate && !valid);
+  byId('accent-note').textContent = valid || !candidate ? '' : 'Using theme accent ' + theme.accent + '.';
+  const onAccent = ['#FFFFFF', '#1B1F1D', '#000000'].sort((a,b) => ratio(b,accent) - ratio(a,accent))[0];
+  const color = {paper:theme.paper, surface:theme.surface, ink:theme.ink, muted:theme.muted, accent, rule:theme.rule, 'on-accent':onAccent};
+  const pairs = [
+    ['Body / canvas','ink','paper'], ['Muted / canvas','muted','paper'],
+    ['Body / surface','ink','surface'], ['Accent / canvas','accent','paper'],
+    ['Action text / accent','on-accent','accent']
+  ];
+  const contrast = pairs.map(([pair, foreground, background]) => {
+    const value = ratio(color[foreground],color[background]);
+    return {pair,ratio:Number(value.toFixed(2)),aa:value >= 4.5,aaa:value >= 7};
+  });
+  const data = {product,theme:theme.name,color,typography:{display:fonts[theme.type],body:'system-ui, sans-serif',numeric:'tabular-nums'},
+    spacing:{unit:'4px',section:'48px'},radius:theme.radius + 'px',contrast};
+  return {theme,data};
+}
+
+function blueprintFiles() {
+  const {theme,data} = makeBlueprint();
+  const colors = Object.entries(data.color);
+  const mdName = data.product.replace(/[\\#*_<>|]/g, '\\$&');
+  const design = [
+    '# ' + mdName + ' design blueprint', '', '## Direction', '', theme.name, '', theme.direction, '', '## Color', '',
+    ...colors.map(([key,value]) => '- ' + key + ': ' + value), '', '## Typography and spacing', '',
+    '- Display: ' + data.typography.display, '- Body: ' + data.typography.body,
+    '- Numbers: tabular-nums for metrics and monetary values',
+    '- Space on a 4px grid, with 48px between major sections', '- Corner radius: ' + data.radius,
+    '', '## Components and states', '',
+    '- Hero: Lead with a concrete benefit and one primary action.',
+    '- Metric row: Label the unit and period. Align values and show a baseline.',
+    '- Table: Use semantic headers, hairline dividers and right-aligned figures.',
+    '- Form: Keep visible labels and reserve room for validation messages.',
+    '- Alert: Name the state, explain the consequence and give the next action.',
+    '- Motion: Reserve transform for press feedback. Respect reduced-motion preferences.',
+    '', '## WCAG 2.1 contrast for normal text', '', '| Color pair | Ratio | AA (4.5:1) | AAA (7:1) |',
+    '| --- | ---: | --- | --- |',
+    ...data.contrast.map(item => '| ' + item.pair + ' | ' + item.ratio.toFixed(2) + ':1 | ' +
+      (item.aa ? 'Pass' : 'Fail') + ' | ' + (item.aaa ? 'Pass' : 'Fail') + ' |'), ''
+  ].join('\n');
+  const css = [':root {', ...colors.map(([key,value]) => '  --color-' + key + ': ' + value + ';'),
+    '  --font-display: ' + data.typography.display + ';', '  --font-body: system-ui, sans-serif;',
+    '  --radius: ' + data.radius + ';', '  --space-unit: 4px;', '  --space-section: 48px;', '}',
+    '.metric, .numeric { font-variant-numeric: tabular-nums; }', ''].join('\n');
+  return {'DESIGN.md':design,'tokens.css':css,'design-tokens.json':JSON.stringify(data,null,2) + '\n'};
+}
+
+const componentTemplates = {
+  Hero: (product, theme) => '<p class="preview-label">' + theme + '</p><h3 class="preview-hero-title" title="' + product + '">' + product +
+    '</h3><p>Plan the week, see what moved, and hand off with confidence.</p>' +
+    '<button class="preview-button" data-message="Weekly overview ready.">View weekly overview</button>',
+  'Metric Row': () => '<p class="preview-label">Weekly overview</p><div class="preview-columns">' +
+    '<div><p>Active projects</p><strong>24</strong></div><div><p>On-time delivery</p><strong>98.4%</strong></div>' +
+    '<div><p>Open issues</p><strong>07</strong></div></div>',
+  Table: () => '<p class="preview-label">Project status</p><table class="preview-table">' +
+    '<thead><tr><th scope="col">Project</th><th scope="col">Owner</th><th scope="col">Open items</th></tr></thead>' +
+    '<tbody><tr><td>Site refresh</td><td>Jordan</td><td>12</td></tr><tr><td>Billing review</td><td>Lee</td><td>04</td></tr>' +
+    '<tr><td>New reports</td><td>Morgan</td><td>08</td></tr></tbody></table>',
+  Form: () => '<p class="preview-label">Weekly digest</p><form class="preview-form"><label>Work email' +
+    '<input type="email" required placeholder="name@example.com"></label><button class="preview-button">Save preference</button></form>',
+  Alert: () => '<div class="preview-alert"><strong>Review a pending import</strong><p>3 records need a region before they can be assigned.</p>' +
+    '<button class="preview-button" data-message="Review queue opened.">Review records</button></div>'
+};
+
+function renderBlueprint() {
+  const {theme,data} = makeBlueprint();
+  const view = byId('component-view');
+  for (const [key,value] of Object.entries(data.color)) view.style.setProperty('--color-' + key,value);
+  view.style.setProperty('--theme-font',data.typography.display);
+  view.style.setProperty('--theme-radius',data.radius);
+  view.innerHTML = componentTemplates[byId('component').value](escapeHtml(data.product), escapeHtml(theme.name)) +
+    '<p id="component-feedback" role="status"></p>';
+  view.querySelector('form')?.addEventListener('submit', event => {
+    event.preventDefault();
+    byId('component-feedback').textContent = 'Preference saved for this preview.';
+  });
+  view.querySelector('[data-message]')?.addEventListener('click', event => {
+    byId('component-feedback').textContent = event.currentTarget.dataset.message;
+  });
+  byId('palette').innerHTML = ['paper','surface','ink','accent','rule'].map(key =>
+    '<span class="swatch" title="' + key + '"><i aria-hidden="true" style="--swatch:' + data.color[key] +
+    '"></i>' + data.color[key] + '</span>').join('');
+  const badge = pass => '<span class="badge ' + (pass ? 'pass">Pass' : 'fail">Fail') + '</span>';
+  byId('contrast-results').innerHTML = '<table><thead><tr><th scope="col">Color pair</th><th scope="col">Ratio</th>' +
+    '<th scope="col">AA</th><th scope="col">AAA</th></tr></thead><tbody>' +
+    data.contrast.map(item => '<tr><td>' + item.pair + '</td><td>' + item.ratio.toFixed(2) + ':1</td><td>' +
+      badge(item.aa) + '</td><td>' + badge(item.aaa) + '</td></tr>').join('') + '</tbody></table>';
+}
+
+themeSelect.addEventListener('change', () => {
+  byId('accent').value = THEMES.find(theme => theme.id === themeSelect.value).accent;
+  renderBlueprint();
+});
+byId('picker').addEventListener('input', event => {
+  byId('accent').value = event.target.value.toUpperCase();
+  renderBlueprint();
+});
+for (const key of ['product','accent']) byId(key).addEventListener('input', renderBlueprint);
+byId('component').addEventListener('change', renderBlueprint);
+byId('copy-blueprint').addEventListener('click', () => {
+  const file = byId('blueprint-file').value;
+  copyText(blueprintFiles()[file], file);
+});
+byId('download-blueprint').addEventListener('click', () => {
+  const file = byId('blueprint-file').value;
+  download(blueprintFiles()[file], file);
+});
+byId('accent').value = THEMES[0].accent;
+renderBlueprint();
+
+const sample = [
+  '<style>',
+  '.hero { background: linear-gradient(135deg, #7c3aed, #22d3ee); }',
+  '.panel { backdrop-filter: blur(24px); box-shadow: 0 0 48px #a855f7; }',
+  '.cta:hover { transform: translateY(-8px); padding: 16px; }',
+  '</style>',
+  '<section class="hero">',
+  '  <h1>Unleash your productivity superpowers.</h1>',
+  '  <p>Elevate your pipeline with game-changing insights. Seamlessly manage 24 live deals in one view.</p>',
+  '  <a class="cta" href="/pipeline">Revolutionize your workflow</a>',
+  '</section>'
+].join('\n');
+const replacements = {unleash:'use',revolutionize:'improve',elevate:'improve','game-changing':'new',seamlessly:''};
+const urlPattern = /(?:[a-z][a-z0-9+.-]*:\/\/|mailto:|www\.)[^\s<>"']+/gi;
+const htmlMarkup = /<!--[\s\S]*?(?:-->|$)|<!doctype\b(?:[^>"']|"[^"]*"|'[^']*')*>|<(\/?)([a-z][\w:-]*)(?=[\s/>])(?:[^"'<>]|"[^"]*"|'[^']*')*(?:(>)|["'][\s\S]*$|$)/gi;
+const htmlAttribute = /[^\t\n\f\r /<>=]+(?:[\t\n\f\r ]*=[\t\n\f\r ]*(?:"([^"]*)"|'([^']*)'|([^\t\n\f\r >]+)))?/g;
+const rawElements = new Set(['script','style','textarea','title','xmp','iframe','noembed','noframes','noscript']);
+const voidElements = new Set(['area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr']);
+const numericCopy = /\d[\d.,]*(?:\s*%|\s+(?:users|orders|teams|projects|days|deals|accounts|invoices|sessions|seats)\b)|[$€£]\s*\d/i;
+const auditNumericCell = /^[+\-−]?\s*[$€£]?\s*[+\-−]?\s*(?:\d[\d,.]*|\.\d+)(?:\s*[%xX])?$/;
+const cssSource = /\{[^{}]*[-\w]+\s*:|^\s*(?:background(?:-image)?|box-shadow|backdrop-filter|transition|font-variant-numeric)\s*:/i;
+const cssOpaque = /\/\*[\s\S]*?(?:\*\/|$)|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|\\[\s\S]/g;
+const declarationStart = /^\s*([a-z-][\w-]*)\s*:\s*/i;
+const numericCss = '.metric, .numeric, td[data-numeric] { font-variant-numeric: tabular-nums; }';
+const cssRules = RULES.filter(rule => rule.properties).map(rule => ({
+  ...rule, pattern:rule.pattern ? new RegExp(rule.pattern,'gi') : null,
+  indicator:rule.indicator ? new RegExp(rule.indicator,'i') : null
+}));
+
+function htmlAttributes(raw, offset) {
+  const pattern = new RegExp(htmlAttribute.source,'g');
+  pattern.lastIndex = offset;
+  return Array.from(raw.matchAll(pattern), match => {
+    const name = match[0].split(/[\t\n\f\r =]/,1)[0].toLowerCase();
+    const value = match[1] ?? match[2] ?? match[3];
+    const quoted = match[1] !== undefined || match[2] !== undefined;
+    const start = value === undefined ? 0 : match.index + match[0].length - value.length - Number(quoted);
+    return {name,value,quoted,start};
+  });
+}
+
+function htmlTokens(source) {
+  const pattern = new RegExp(htmlMarkup.source,'gi');
+  const tokens = [], stack = [];
+  let cursor = 0, match;
+  const hidden = () => stack.at(-1)?.hidden || false;
+  while ((match = pattern.exec(source))) {
+    if (cursor < match.index) tokens.push({type:'text',raw:source.slice(cursor,match.index),visible:!hidden()});
+    const [raw, closing, tag, complete] = match;
+    const name = tag?.toLowerCase();
+    cursor = pattern.lastIndex;
+    if (!name || !complete) {
+      tokens.push({type:'markup',raw});
+      continue;
+    }
+    if (closing) {
+      const index = stack.map(entry => entry.name).lastIndexOf(name);
+      if (index >= 0) stack.length = index;
+      tokens.push({type:'close',name,raw});
+      continue;
+    }
+    const attributes = htmlAttributes(raw,1 + tag.length);
+    const template = stack.at(-1)?.template || name === 'template';
+    const visible = !hidden() && name !== 'head' && !template && !attributes.some(attr => attr.name === 'hidden');
+    tokens.push({type:'open',name,raw,attributes,visible,template});
+    if (rawElements.has(name)) {
+      const endPattern = new RegExp('</' + name + '(?=[\\s/>])[^>]*>','gi');
+      endPattern.lastIndex = cursor;
+      const end = endPattern.exec(source);
+      tokens.push({type:name === 'style' && !template ? 'style' : 'raw',raw:source.slice(cursor,end?.index ?? source.length)});
+      if (end) tokens.push({type:'close',name,raw:end[0]});
+      cursor = pattern.lastIndex = end ? endPattern.lastIndex : source.length;
+    } else if (!voidElements.has(name) && !/\/>$/.test(raw)) {
+      stack.push({name,hidden:!visible,template});
+    }
+  }
+  if (cursor < source.length) tokens.push({type:'text',raw:source.slice(cursor),visible:!hidden()});
+  return tokens;
+}
+
+function maskCss(source) {
+  return source.replace(cssOpaque, part => (part.startsWith('/*') ? ' ' : '\u0001').repeat(part.length));
+}
+
+function inputType(source) {
+  const html = source.search(htmlMarkup);
+  const css = maskCss(source).search(cssSource);
+  if (html >= 0 && (css < 0 || html < css)) return 'html';
+  return css >= 0 ? 'css' : 'copy';
+}
+
+function applyEdits(text, edits) {
+  const pieces = [];
+  let cursor = 0;
+  for (const [start,end,replacement] of edits) {
+    pieces.push(text.slice(cursor,start),replacement);
+    cursor = end;
+  }
+  pieces.push(text.slice(cursor));
+  return pieces.join('');
+}
+
+function preserveUrls(text, transform) {
+  const saved = [];
+  let marker = '\u0000';
+  while (text.includes(marker)) marker += '\u0000';
+  const masked = text.replace(urlPattern, value => marker + (saved.push(value) - 1) + marker);
+  return transform(masked).replace(new RegExp(marker + '(\\d+)' + marker,'g'), (_,index) => saved[index]);
+}
+
+function rewriteCss(text, counts) {
+  const masked = maskCss(text);
+  const edits = [], parents = [];
+  let start = 0, nested = 0, valueBraces = 0, hasTabular = false;
+  const keepComments = fragment => Array.from(fragment.matchAll(cssOpaque), match => match[0])
+    .filter(value => value.startsWith('/*')).join(' ');
+  const replacementFor = (replacement, original) => {
+    const comments = keepComments(original);
+    return comments ? replacement + ' ' + comments : replacement;
+  };
+
+  function inspect(end, semicolon) {
+    const declaration = masked.slice(start,end);
+    const head = declaration.match(declarationStart);
+    if (!head) return;
+    const property = head[1].toLowerCase();
+    const valueStart = start + head[0].length;
+    const value = masked.slice(valueStart,end);
+    if (property === 'font-variant-numeric' && /\btabular-nums\b/i.test(value)) hasTabular = true;
+    const rule = cssRules.find(item => item.properties.includes(property));
+    if (!rule || !value.trim()) return;
+
+    if (rule.id === 'hover') {
+      if (!parents.at(-1) || value.includes('\u0001')) return;
+      const nameStart = start + head[0].indexOf(head[1]);
+      const stop = end + Number(semicolon);
+      edits.push([nameStart,stop,keepComments(text.slice(nameStart,stop))]);
+      counts.hover++;
+    } else if (rule.id === 'gradient') {
+      for (const match of value.matchAll(rule.pattern)) {
+        if (match[0].includes('\u0001') || !rule.indicator.test(match[0])) continue;
+        const left = valueStart + match.index, right = left + match[0].length;
+        edits.push([left,right,replacementFor(rule.replacement,text.slice(left,right))]);
+        counts.gradient++;
+      }
+    } else {
+      rule.pattern.lastIndex = 0;
+      if (value.includes('\u0001') || !rule.pattern.test(value)) return;
+      const amount = value.replace(/(?:\s*!\s*important)?\s*$/i,'').length;
+      const stop = valueStart + amount;
+      edits.push([valueStart,stop,replacementFor(rule.replacement,text.slice(valueStart,stop))]);
+      counts[rule.id]++;
+    }
+  }
+
+  for (const match of masked.matchAll(/[()[\]{};]/g)) {
+    const token = match[0], end = match.index;
+    if (token === '(' || token === '[') { nested++; continue; }
+    if (token === ')' || token === ']') { nested = Math.max(0,nested - 1); continue; }
+    if (nested) continue;
+    // A braced custom-property value is a token list, not a nested CSS rule.
+    if (valueBraces) {
+      if (token === '{') valueBraces++;
+      if (token === '}') valueBraces--;
+      continue;
+    }
+    if (token === '{') {
+      if (/^\s*--[\w-]+\s*:/.test(masked.slice(start,end))) { valueBraces = 1; continue; }
+      const selector = masked.slice(start,end).trim().replace(/\([^()]*\)|\[[^\]]*\]/g,'');
+      const hover = !selector.startsWith('@') &&
+        selector.split(',').every(part => /:hover(?![\w-])/i.test(part));
+      parents.push(hover || !!parents.at(-1));
+    } else {
+      inspect(end,token === ';');
+      if (token === '}') parents.pop();
+    }
+    start = end + 1;
+  }
+  inspect(masked.length,false);
+  return {cleaned:applyEdits(text,edits),hasTabular};
+}
+
+function numericTableCells(tokens) {
+  const cells = [];
+  let pending = null, value = '';
+  function finish() {
+    const decoded = value.replace(/&(?:nbsp|thinsp|#(?:\d+|x[\da-f]+));/gi, entity => {
+      if (entity[1] !== '#') return ' ';
+      const hex = entity[2].toLowerCase() === 'x';
+      const code = parseInt(entity.slice(hex ? 3 : 2,-1),hex ? 16 : 10);
+      return code <= 0x10FFFF ? String.fromCodePoint(code) : entity;
+    });
+    if (pending && auditNumericCell.test(decoded.trim())) cells.push(pending);
+    pending = null;
+    value = '';
+  }
+  for (const token of tokens) {
+    if (['td','th','tr','table'].includes(token.name)) finish();
+    if (token.type === 'open' && token.name === 'td' && token.visible) pending = token;
+    if (pending && token.type === 'text' && token.visible) value += token.raw;
+  }
+  finish();
+  return cells;
+}
+
+function assess(source) {
+  const counts = Object.fromEntries(RULES.map(rule => [rule.id,0]));
+
+  function rewriteCopy(text) {
+    return preserveUrls(text, body => body.replace(new RegExp('(' + RULES[1].pattern + ')([ \\t]+([a-z]))?','gi'),
+      (_, word, tail = '', nextLetter = '') => {
+        counts.buzzwords++;
+        const replacement = replacements[word.toLowerCase()];
+        const capitalize = word[0] === word[0].toUpperCase();
+        if (!replacement) return capitalize ? nextLetter.toUpperCase() : nextLetter;
+        return (capitalize ? replacement[0].toUpperCase() + replacement.slice(1) : replacement) + tail;
+      }).replace(/Use your productivity superpowers\./g, 'See every deal in one pipeline.')
+      .replace(/Improve your pipeline with new insights\. Manage/g, 'Manage')
+      .replace(/Improve your workflow/g, 'Open your pipeline'));
+  }
+
+  const mode = inputType(source);
+  let cleaned;
+  if (mode === 'html') {
+    const tokens = htmlTokens(source);
+    const output = tokens.map(token => token.raw);
+    let hasTabular = false;
+    const transformCss = css => {
+      const result = rewriteCss(css,counts);
+      hasTabular ||= result.hasTabular;
+      return result.cleaned;
+    };
+    tokens.forEach((token,index) => {
+      if (token.type === 'text' && token.visible) output[index] = rewriteCopy(token.raw);
+      if (token.type === 'style') output[index] = transformCss(token.raw);
+      if (token.type !== 'open' || token.template) return;
+      const style = token.attributes.find(attr => attr.name === 'style');
+      if (style?.value === undefined) return;
+      const value = transformCss(style.value);
+      if (value !== style.value) {
+        output[index] = applyEdits(token.raw,[[style.start,style.start + style.value.length,
+          style.quoted ? value : '"' + value + '"']]);
+      }
+    });
+    const cells = new Set(numericTableCells(tokens));
+    if (!hasTabular && (cells.size || tokens.some(token => token.type === 'text' && token.visible && /\d/.test(token.raw)))) {
+      counts.numbers = 1;
+      tokens.forEach((token,index) => {
+        if (cells.has(token) && !token.attributes.some(attr => attr.name === 'data-numeric')) {
+          output[index] = output[index].replace(/^<td(?=[\s/>])/i,'$& data-numeric="true"');
+        }
+      });
+      const styleIndex = tokens.findIndex(token => token.type === 'close' && token.name === 'head');
+      const style = '\n<style>' + numericCss + '</style>\n';
+      if (styleIndex >= 0) output.splice(styleIndex,0,style);
+      else output.push(style);
+    }
+    cleaned = output.join('');
+  } else if (mode === 'css') {
+    const result = rewriteCss(source,counts);
+    cleaned = result.cleaned;
+    if (!result.hasTabular && /(?:metric|price|kpi|numeric|amount|currency|\btd\b)[^{}]*\{/i.test(maskCss(source))) {
+      counts.numbers = 1;
+      cleaned += '\n' + numericCss + '\n';
+    }
+  } else {
+    cleaned = rewriteCopy(source);
+    if (numericCopy.test(source)) counts.numbers = 1;
+  }
+  const findings = RULES.filter(rule => counts[rule.id]).map(rule => ({...rule,count:counts[rule.id]}));
+  return {findings,cleaned,score:100 - findings.reduce((total,rule) => total + rule.weight,0)};
+}
+
+function previewCopy(source) {
+  const mode = inputType(source);
+  if (mode === 'css') return ['Weekly performance','Compare 24 records across teams.','View report'];
+  if (mode === 'copy') {
+    const [heading = '',...lines] = source.trim().split(/\n+/).filter(Boolean);
+    return [heading.slice(0,105) || 'Untitled preview',lines.join(' ').slice(0,210),''];
+  }
+  const tokens = htmlTokens(source);
+  const tidy = text => text.replace(/\s+/g,' ').trim();
+  function find(names) {
+    const start = tokens.findIndex(token => token.type === 'open' && token.visible && names.test(token.name));
+    if (start < 0) return '';
+    const name = tokens[start].name;
+    let text = '';
+    for (const token of tokens.slice(start + 1)) {
+      if (token.type === 'close' && token.name === name) break;
+      if (token.type === 'text' && token.visible) text += token.raw;
+    }
+    return tidy(text);
+  }
+  const plain = tidy(tokens.filter(token => token.type === 'text' && token.visible).map(token => token.raw).join(' '));
+  return [(find(/^h[1-6]$/) || plain).slice(0,105) || 'Untitled preview',find(/^p$/).slice(0,210),
+    find(/^(a|button)$/).slice(0,60)];
+}
+
+let patch = '';
+let focusView = 'before';
+function renderAudit() {
+  const input = byId('audit-source').value;
+  const result = assess(input);
+  patch = result.cleaned;
+  byId('score').textContent = input.trim() ? result.score : '—';
+  byId('score-detail').textContent = input.trim() ? result.findings.length + ' of 6 checks flagged' : 'Add source to begin';
+  byId('findings').innerHTML = result.findings.length ? result.findings.map(rule =>
+    '<li title="' + escapeHtml(rule.advice) + '"><b>' + escapeHtml(rule.name) + '</b><span>' +
+    rule.count + ' found · −' + rule.weight + '</span></li>').join('') :
+    '<li>' + (input.trim() ? 'No monitored patterns found.' : 'No source to review.') + '</li>';
+  byId('patch-text').textContent = patch;
+  for (const view of ['before','after']) byId('show-' + view).setAttribute('aria-pressed',focusView === view);
+  byId('comparison').innerHTML = [['before',input],['after',patch]].map(([view,text]) => {
+    const [heading,body,action] = previewCopy(text).map(escapeHtml);
+    const sampleStyle = view === 'before' && result.findings.some(rule => rule.id === 'gradient') ? ' has-gradient' : '';
+    return '<article class="compare-card ' + view + sampleStyle + '" aria-current="' + (focusView === view) + '"><p class="compare-label">' +
+      (view === 'before' ? 'Before · Source' : 'After · Clean patch') + '</p><h3>' + heading + '</h3><p>' + body +
+      '</p>' + (action ? '<span class="fake-link">' + action + '</span>' : '') + '</article>';
+  }).join('');
+}
+
+function loadSample() {
+  byId('audit-source').value = sample;
+  focusView = 'before';
+  renderAudit();
+}
+byId('reset-sample').addEventListener('click', loadSample);
+byId('audit-source').addEventListener('input', renderAudit);
+for (const view of ['before','after']) byId('show-' + view).addEventListener('click', () => {
+  focusView = view;
+  renderAudit();
+});
+byId('copy-patch').addEventListener('click', () => copyText(patch,'clean patch'));
+byId('download-patch').addEventListener('click', () => download(patch,'clean-patch.txt'));
+loadSample();
+
+const workspace = byId('motion-workspace');
+const timingKeys = ['press','popover','tab','toast'];
+const timingLabels = ['Button press','Popover','Tab travel','Toast'];
+let selectedMotion = MOTION_PRESETS[0];
+
+byId('personalities').insertAdjacentHTML('beforeend', MOTION_PRESETS.map((item,index) =>
+  '<label><input type="radio" name="personality" value="' + item.id + '"' +
+  (index === 0 ? ' checked' : '') + '>' + item.name + '</label>').join(''));
+
+function motionProperties(preset) {
+  return Object.fromEntries([
+    ...timingKeys.map(key => ['--motion-' + key,preset[key] + 'ms']),
+    ['--motion-ease',preset.ease], ['--motion-scale',preset.scale]
+  ]);
+}
+function motionCss() {
+  return ['/* ' + selectedMotion.name + ' | Knowhy Studio */', ':root {',
+    ...Object.entries(motionProperties(selectedMotion)).map(([key,value]) => '  ' + key + ': ' + value + ';'),
+    '}'].join('\n') + '\n' + MOTION_BASE;
+}
+function applyMotion(preset) {
+  selectedMotion = preset;
+  for (const [key,value] of Object.entries(motionProperties(preset))) workspace.style.setProperty(key,value);
+  byId('motion-note').textContent = preset.note;
+  byId('timing').innerHTML = timingKeys.map((key,index) => '<div><dt>' + timingLabels[index] + '</dt><dd>' +
+    preset[key] + ' ms</dd></div>').join('');
+}
+byId('personalities').addEventListener('change', event => {
+  applyMotion(MOTION_PRESETS.find(item => item.id === event.target.value));
+});
+workspace.addEventListener('keydown', () => { workspace.dataset.motionInput = 'keyboard'; }, true);
+workspace.addEventListener('pointerdown', () => { workspace.dataset.motionInput = 'pointer'; }, true);
+let presses = 0;
+byId('press-widget').addEventListener('click', () => {
+  presses++;
+  byId('press-count').textContent = presses + (presses === 1 ? ' press' : ' presses');
+});
+
+function popover(open, returnFocus = false) {
+  byId('popover').dataset.open = open;
+  byId('popover').inert = !open;
+  byId('popover-button').setAttribute('aria-expanded',open);
+  if (returnFocus) byId('popover-button').focus();
+}
+byId('popover-button').addEventListener('click', () => popover(byId('popover').inert));
+byId('close-popover').addEventListener('click', () => popover(false,true));
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !byId('popover').inert) {
+    workspace.dataset.motionInput = 'keyboard';
+    popover(false,workspace.contains(document.activeElement));
+  }
+});
+document.addEventListener('pointerdown', event => {
+  if (!event.target.closest('.popover-anchor')) popover(false);
+});
+
+const segmented = byId('motion-segments');
+const motionTabs = [...segmented.querySelectorAll('button')];
+motionTabs.forEach((button,index) => button.addEventListener('click', () => {
+  motionTabs.forEach(item => item.setAttribute('aria-pressed',item === button));
+  segmented.style.setProperty('--indicator-offset', index * 100 + '%');
+}));
+let toastTimer;
+byId('toast-button').addEventListener('click', () => {
+  const toast = byId('motion-toast');
+  clearTimeout(toastTimer);
+  toast.textContent = 'Changes saved.';
+  toast.dataset.open = 'true';
+  toastTimer = setTimeout(() => {
+    toast.dataset.open = 'false';
+    setTimeout(() => { if (toast.dataset.open === 'false') toast.textContent = ''; },selectedMotion.toast);
+  },2600);
+});
+byId('copy-motion').addEventListener('click', () => copyText(motionCss(),'motion-polish.css'));
+byId('download-motion').addEventListener('click', () => download(motionCss(),'motion-polish.css','text/css'));
+applyMotion(selectedMotion);
+
+</script>
+</body>
+</html>

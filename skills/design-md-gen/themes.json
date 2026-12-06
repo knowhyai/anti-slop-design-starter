@@ -1,0 +1,54 @@
+[
+  {
+    "id": "warm-editorial-paper",
+    "name": "Warm Editorial Paper",
+    "paper": "#FAF8F4",
+    "surface": "#FFFFFF",
+    "ink": "#1B1F1D",
+    "muted": "#535B51",
+    "accent": "#1E4D3B",
+    "rule": "#E4DFD5",
+    "type": "editorial",
+    "radius": 4,
+    "direction": "Use generous gutters and an oversized serif headline. Separate sections with hairline rules."
+  },
+  {
+    "id": "swiss-grid-technical",
+    "name": "Swiss Grid Technical",
+    "paper": "#F3F3EF",
+    "surface": "#FFFFFF",
+    "ink": "#171818",
+    "muted": "#505350",
+    "accent": "#A12223",
+    "rule": "#D0D1CB",
+    "type": "system",
+    "radius": 0,
+    "direction": "Align labels and figures to a strict grid. Use red only for a primary action or critical status."
+  },
+  {
+    "id": "terracotta-craft-studio",
+    "name": "Terracotta Craft Studio",
+    "paper": "#FAEFE8",
+    "surface": "#FFFBF7",
+    "ink": "#2F211B",
+    "muted": "#674A3E",
+    "accent": "#9A4329",
+    "rule": "#E2C8B8",
+    "type": "editorial",
+    "radius": 12,
+    "direction": "Pair handmade textures with quiet captions and use broad margins around product details."
+  },
+  {
+    "id": "forest-ink-saas",
+    "name": "Forest Ink SaaS",
+    "paper": "#EFF4EF",
+    "surface": "#FCFFFC",
+    "ink": "#152921",
+    "muted": "#456153",
+    "accent": "#245741",
+    "rule": "#CBD9CE",
+    "type": "system",
+    "radius": 8,
+    "direction": "Lead with the workflow. Show status and ownership in a structured product view."
+  }
+]
