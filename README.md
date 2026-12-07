@@ -3,7 +3,8 @@
 An offline, zero-dependency design system workbench and AI-slop auditor from **Knowhy Studio**. Built for developers and indie teams using Claude Code, Cursor, Codex, or plain HTML/CSS who want crisp editorial interfaces instead of generic purple-gradient AI templates.
 
 - **Try instantly in your browser (no download):** [Run Free Demo on itch.io](https://knowhy.itch.io/anti-slop-design-kit)
-- **Full Pro Kit ($12):** [Get on Gumroad](https://orientai.gumroad.com/l/anti-slop-design-kit) · [Get on itch.io](https://knowhy.itch.io/anti-slop-design-kit)
+- **Anti-Slop Design System Kit v1.1 ($6 one-time · 6-language offline UI):** [Gumroad](https://orientai.gumroad.com/l/anti-slop-design-kit) · [Ko-fi](https://ko-fi.com/s/7db5f18f7a) · [itch.io](https://knowhy.itch.io/anti-slop-design-kit)
+- **Knowhy Studio Complete Offline Bundle v1.1 (8-in-1 · $19, Save 51% / $20 off):** [Gumroad](https://orientai.gumroad.com/l/knowhy-complete-bundle) · [Ko-fi](https://ko-fi.com/s/416e113a4d) · [itch.io](https://itch.io/s/230808/knowhy-studio-complete-offline-bundle-8-in-1)
 
 ![Anti-Slop Before and After Comparison](assets/before-after.png)
 
@@ -29,11 +30,12 @@ python3 skills/design-md-gen/scripts/run.py --theme warm-editorial-paper --produ
 
 Open `design-output/preview.html` and inspect `design-output/DESIGN.md`, `tokens.css`, and `design-tokens.json`. Run with `--help` to list all starter themes.
 
-## Free Starter vs. Full Pro Kit ($12)
+## Free Starter vs. Anti-Slop Design System Kit v1.1 ($6)
 
-| Included | Free Starter (MIT) | Full Pro Kit ($12) |
+| Included | Free Starter (MIT) | Full Kit v1.1 ($6) |
 | --- | :---: | :---: |
 | Offline HTML Workbench | 4 starter directions | **All 12 original directions** |
+| Offline 6-Language UI (EN / 日本語 / 简体中文 / 繁體中文 / Español / Deutsch) | English | **Built-in 6-language offline switching** |
 | Live WCAG 2.1 Contrast & `DESIGN.md` Export | Yes | Yes + `tokens.css` & JSON |
 | AI-Slop UI & Copy Auditor | Yes | Yes + full CLI (`web-slop-audit`) |
 | Micro-Interaction Motion Lab | Yes | Yes + CSS auditor CLI (`motion-polish`) |
@@ -41,8 +43,8 @@ Open `design-output/preview.html` and inspect `design-output/DESIGN.md`, `tokens
 | 4-in-1 AI Agent Skills (`SKILL.md` for Claude Code / Cursor / Codex) | 1 starter skill | **All 4 skills** |
 | Standalone Production HTML Templates | — | **3 templates (Landing, SaaS Dashboard, Docs)** |
 
-- **Buy Full Pro Kit ($12):** [Gumroad](https://orientai.gumroad.com/l/anti-slop-design-kit) · [itch.io](https://knowhy.itch.io/anti-slop-design-kit)
-- **More Offline Tools from Knowhy Studio:** [3D Pet Relief & Lithophane Maker ($9)](https://orientai.gumroad.com/l/pet-3d-relief-maker) · [Free Browser Demo on itch.io](https://knowhy.itch.io/pet-3d-relief-maker)
+- **Buy Anti-Slop Design System Kit v1.1 ($6 one-time):** [Gumroad](https://orientai.gumroad.com/l/anti-slop-design-kit) · [Ko-fi](https://ko-fi.com/s/7db5f18f7a) · [itch.io](https://knowhy.itch.io/anti-slop-design-kit)
+- **Get all 8 offline studios — Knowhy Studio Complete Offline Bundle v1.1 ($19, Save 51% / $20 off):** [Gumroad](https://orientai.gumroad.com/l/knowhy-complete-bundle) · [Ko-fi](https://ko-fi.com/s/416e113a4d) · [itch.io](https://itch.io/s/230808/knowhy-studio-complete-offline-bundle-8-in-1) · [Try all 8 Free Browser Demos](https://knowhy.itch.io/)
 
 ## License
 
